@@ -33,6 +33,7 @@ export class VolcanoEngine {
       heat: 0.3, level: 0.7,
     };
     this.cooling = false;
+    this.on = true;
     this.build();
   }
 
@@ -120,7 +121,12 @@ export class VolcanoEngine {
     this.limiter.ratio.value = 20;
     this.limiter.attack.value = 0.002;
     this.limiter.release.value = 0.12;
-    this.level.connect(this.limiter).connect(c.destination);
+    // ON/OFF like a pedal: OFF lets the clean guitar through (bypass).
+    this.fxOut = g(1);
+    this.bypass = g(0);
+    this.level.connect(this.fxOut).connect(this.limiter);
+    this.input.connect(this.bypass).connect(this.limiter); // input has a pre-gain of 2
+    this.limiter.connect(c.destination);
 
     this.meterBuf = new Float32Array(2048);
     Object.keys(this.params).forEach((k) => this.set(k, this.params[k]));
@@ -170,7 +176,7 @@ export class VolcanoEngine {
         break;
       }
       case 'repeats':
-        if (!this.cooling) this.feedback.gain.setTargetAtTime(this.feedbackGain(), t, SMOOTH);
+        if (!this.cooling && this.on) this.feedback.gain.setTargetAtTime(this.feedbackGain(), t, SMOOTH);
         break;
       case 'mix': {
         const a = value * Math.PI / 2;
@@ -208,8 +214,23 @@ export class VolcanoEngine {
       this.feedback.gain.setTargetAtTime(0, t, 0.35);
       this.loopLP.frequency.setTargetAtTime(250, t, 0.25);
     } else {
-      this.feedback.gain.setTargetAtTime(this.feedbackGain(), t, 0.2);
+      this.feedback.gain.setTargetAtTime(this.on ? this.feedbackGain() : 0, t, 0.2);
       this.loopLP.frequency.setTargetAtTime(this.loopCutoff(), t, 0.2);
+    }
+  }
+
+  // ON: effect in. OFF: clean guitar through, the loop is drained so it
+  // starts empty next time.
+  setOn(on) {
+    this.on = on;
+    const t = this.ctx.currentTime;
+    this.fxOut.gain.setTargetAtTime(on ? 1 : 0, t, 0.015);
+    this.bypass.gain.setTargetAtTime(on ? 0 : 0.5, t, 0.015);
+    if (on) {
+      this.feedback.gain.setTargetAtTime(this.cooling ? 0 : this.feedbackGain(), t + 0.05, 0.05);
+    } else {
+      this.feedback.gain.cancelScheduledValues(t);
+      this.feedback.gain.setTargetAtTime(0, t, 0.02);
     }
   }
 
@@ -221,7 +242,7 @@ export class VolcanoEngine {
       prm.cancelScheduledValues(t);
       prm.setTargetAtTime(0, t, 0.01);
     }
-    this.feedback.gain.setTargetAtTime(this.cooling ? 0 : this.feedbackGain(), back, 0.2);
+    this.feedback.gain.setTargetAtTime(this.cooling || !this.on ? 0 : this.feedbackGain(), back, 0.2);
     this.wetOut.gain.setTargetAtTime(Math.sin(this.params.mix * Math.PI / 2) * 1.1, back, 0.2);
   }
 

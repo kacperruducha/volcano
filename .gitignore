@@ -1,6 +1,6 @@
 .DS_Store
-# The user's own reference material, not part of the instrument
+# The user's private reference material: never commit
 display/
 image/
-*.jpg
+gitara - komputer.jpg
 *.HEIC

@@ -117,3 +117,77 @@ input[type=range] { width: 100%; accent-color: var(--lava); }
   background: linear-gradient(to top, var(--red), var(--lava) 60%, var(--hot));
   transition: height 60ms linear;
 }
+
+/* Presets */
+#presets { margin-bottom: 16px; }
+.preset-head { display: flex; justify-content: space-between; align-items: center; }
+#presets h2 { margin: 0; font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--dim); }
+.preset-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.preset, .small {
+  background: #241f1c;
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px 14px;
+}
+.small { padding: 4px 10px; font-size: 12px; color: var(--dim); }
+.preset:hover, .small:hover { border-color: var(--lava); }
+.preset.active { background: var(--lava); color: #170800; border-color: var(--lava); font-weight: 700; }
+.preset.active.modified { background: #6a2c0c; color: var(--text); }
+
+/* TIME display: click to type */
+.display { cursor: text; }
+#displayInput {
+  width: 4.2ch;
+  font: inherit;
+  color: inherit;
+  text-align: right;
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid var(--red);
+  outline: none;
+}
+
+/* ON/OFF footswitch */
+.footswitch {
+  width: 100%;
+  margin: 4px 0 16px;
+  padding: 14px 10px;
+  border-radius: 50px;
+  border: 2px solid #3a3330;
+  background: radial-gradient(circle at 50% 35%, #4a4340, #1c1816);
+  color: var(--text);
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  user-select: none;
+}
+.footswitch small { font-weight: 400; letter-spacing: 0; color: var(--dim); }
+.footswitch:disabled { opacity: 0.4; cursor: default; }
+.footswitch:active:not(:disabled) { transform: translateY(1px); }
+.led.power { background: var(--red); box-shadow: 0 0 10px var(--red), 0 0 20px rgba(255, 40, 20, 0.5); }
+
+/* OFF: everything that glows goes dark */
+body.off .display span,
+body.off .display small { color: #2a0d0a; text-shadow: none; }
+body.off #magma { height: 0 !important; }
+
+/* Power-on light show */
+body.booting #magma { animation: boot-lava 1.3s ease-in-out; }
+body.booting #signalLed { animation: boot-led 1.3s 0s; }
+body.booting #eruptLed { animation: boot-led 1.3s 0.25s; }
+body.booting .display span { text-shadow: 0 0 14px rgba(255, 60, 20, 1); }
+@keyframes boot-lava {
+  0% { height: 0; }
+  55% { height: 100%; }
+  100% { height: 0; }
+}
+@keyframes boot-led {
+  0%, 100% { background: #2a2422; box-shadow: none; }
+  20% { background: var(--hot); box-shadow: 0 0 14px var(--hot); }
+  45% { background: var(--lava); box-shadow: 0 0 12px var(--lava); }
+  70% { background: var(--red); box-shadow: 0 0 10px var(--red); }
+}

@@ -76,9 +76,15 @@ input ─► channel select ─► [OCTAVE] ─► FUZZ ─► TONE ─┬──
 | Heat | HEAT | How strongly repeats are re-fuzzed; high = eruption |
 | Heat | COOL | Hold: drains the loop smoothly. Esc: instant silence (panic) |
 | Global | LEVEL | Output volume |
+| Global | ON/OFF | Footswitch. OFF passes the clean guitar (bypass) and all lights go dark. ON plays a short power-on light show (like Boss X-series pedals) |
 | Global | SIGNAL LED | Shows that a signal is coming in (green) and clipping (red) |
 
 Decided:
+- TIME can also be typed: click the display, type ms, Enter.
+- COOL on the final interface is a footswitch: step on it and the lava cools,
+  release it and it builds up again.
+- TONE also works inside the loop: each repeat passes the same filter again,
+  so a darker TONE makes the repeats cool faster.
 - LEVEL is global (one output volume), not a fuzz control.
 - BIAS/STAB from analog fuzzes is replaced by HEAT and COOL: the "temperature"
   group controls how much the sound breaks, which is Volcano's main idea.
@@ -90,7 +96,16 @@ Later (v2), after the sound works:
   footswitch if available.
 - Possibly OCTAVE inside the loop (each repeat climbs an octave).
 
-## 5. Look (direction, not final)
+## 5. Presets (digital layer)
+
+Presets belong to the digital layer, not to the physical pedal. They show the
+best and most interesting sides of the engine. They live in `src/presets.js`
+and must be reviewed after every engine change; `tests/presets.html` renders a
+note through each one and shows whether it decays or erupts. "Copy settings"
+copies the current knob positions, so a sound found while playing can become a
+preset.
+
+## 6. Look (direction, not final)
 
 - Realistic black metal enclosure with chipped paint and aluminium showing
   through, with the son's volcano drawing printed on it. The enclosure texture
@@ -112,7 +127,7 @@ Later (v2), after the sound works:
   - self-oscillation → eruption above the crater;
   - COOL → the lava sinks and darkens.
 
-## 6. Technical rules
+## 7. Technical rules
 
 - Plain HTML + JS (ES modules), no build step, no CDN.
 - Sound starts only after a user gesture.

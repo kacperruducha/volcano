@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Volcano: preset check</title></head>
+<body>
+<pre id="out">running…</pre>
+<script type="module">
+// Renders a short 110 Hz pluck through each preset offline and prints the
+// output level every 2 seconds. Decaying presets should fall toward 0;
+// Endless and Eruption should hold a steady level. Also checks bypass.
+// Cache-busting query so the check always runs the current files.
+const v = Date.now();
+const { VolcanoEngine } = await import(`../src/engine.js?v=${v}`);
+const { PRESETS } = await import(`../src/presets.js?v=${v}`);
+
+async function render(params, { on = true, secs = 10 } = {}) {
+  const sr = 44100;
+  const ctx = new OfflineAudioContext(2, sr * secs, sr);
+  const e = new VolcanoEngine(ctx);
+  for (const [k, v] of Object.entries(params)) e.set(k, v);
+  if (!on) e.setOn(false);
+  const osc = ctx.createOscillator();
+  osc.frequency.value = 110;
+  const env = ctx.createGain();
+  env.gain.value = 0;
+  env.gain.setValueAtTime(0.3, 0.05);
+  env.gain.setTargetAtTime(0, 0.3, 0.05);
+  osc.connect(env).connect(e.input);
+  osc.start();
+  const d = (await ctx.startRendering()).getChannelData(0);
+  const rms = [];
+  let peak = 0;
+  for (let s = 0; s < secs; s += 2) {
+    let acc = 0;
+    for (let i = s * sr; i < (s + 1) * sr; i++) { acc += d[i] * d[i]; peak = Math.max(peak, Math.abs(d[i])); }
+    rms.push(Math.sqrt(acc / sr).toFixed(3));
+  }
+  return `${rms.join('  ')}   peak ${peak.toFixed(2)}`;
+}
+
+const lines = ['level at 0s 2s 4s 6s 8s'];
+for (const p of PRESETS) lines.push(`${p.name.padEnd(12)} ${await render(p.params)}`);
+lines.push(`${'OFF (Erupt.)'.padEnd(12)} ${await render(PRESETS.at(-1).params, { on: false })}`);
+document.getElementById('out').textContent = lines.join('\n');
+document.title = 'done';
+</script>
+</body>
+</html>

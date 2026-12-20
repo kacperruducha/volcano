@@ -1,33 +1,42 @@
 <!DOCTYPE html>
-<html lang="pl">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Volcano: prototyp dźwięku</title>
+  <title>Volcano: sound prototype</title>
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="off">
   <main>
     <header>
       <h1>VOLCANO</h1>
-      <p class="sub">prototyp dźwięku · fuzz w pętli delaya</p>
+      <p class="sub">sound prototype · fuzz inside the delay loop</p>
     </header>
 
     <section id="setup" class="panel">
-      <button id="start" class="big">Włącz Volcano</button>
-      <p class="hint">Słuchawki lub monitory. Na Scarlett wyłącz <b>Direct Monitor</b>, inaczej usłyszysz też suchą gitarę.</p>
+      <button id="start" class="big">Start Volcano</button>
+      <p class="hint">Use headphones or monitors. Turn off <b>Direct Monitor</b> on your interface, or you will also hear the dry guitar.</p>
       <div class="row hidden" id="devices">
-        <label>Wejście <select id="inDevice"></select></label>
-        <label>Kanał
+        <label>Input <select id="inDevice"></select></label>
+        <label>Channel
           <select id="inChannel">
-            <option value="1">Input 2 (INST, gitara)</option>
-            <option value="0">Input 1 (XLR, wzmacniacz)</option>
-            <option value="both">Oba</option>
+            <option value="1">Input 2 (instrument jack)</option>
+            <option value="0">Input 1 (XLR)</option>
+            <option value="both">Both</option>
           </select>
         </label>
-        <label id="outWrap">Wyjście <select id="outDevice"></select></label>
-        <span class="stat">opóźnienie: <b id="latency">–</b></span>
+        <label id="outWrap">Output <select id="outDevice"></select></label>
+        <span class="stat">latency: <b id="latency">–</b></span>
       </div>
+    </section>
+
+    <section id="presets" class="panel">
+      <div class="preset-head">
+        <h2>Presets</h2>
+        <button id="copy" class="small">Copy settings</button>
+      </div>
+      <div id="presetList" class="preset-list"></div>
+      <p class="hint" id="presetNote">Pick a preset to hear what Volcano can do.</p>
     </section>
 
     <section class="rack">
@@ -40,26 +49,31 @@
 
       <div class="panel group">
         <h2>Delay</h2>
-        <div class="display"><span id="display">450</span><small>ms</small></div>
+        <div class="display" id="displayBox" title="Click to type a time in ms">
+          <span id="display">400</span>
+          <input id="displayInput" class="hidden" type="text" inputmode="numeric" maxlength="4">
+          <small>ms</small>
+        </div>
         <div class="knob" data-p="time"></div>
         <div class="knob" data-p="repeats"></div>
         <div class="knob" data-p="mix"></div>
       </div>
 
       <div class="panel group heat">
-        <h2>Temperatura</h2>
+        <h2>Temperature</h2>
         <div class="knob" data-p="heat"></div>
-        <button id="cool" class="cool">COOL <small>(przytrzymaj · klawisz C)</small></button>
-        <p class="hint">Esc = natychmiastowa cisza</p>
+        <button id="cool" class="cool">COOL <small>(hold · or hold the C key)</small></button>
+        <p class="hint">Esc = instant silence</p>
       </div>
 
       <div class="panel group">
-        <h2>Wyjście</h2>
+        <h2>Output</h2>
         <div class="knob" data-p="level"></div>
+        <button id="power" class="footswitch" disabled><span id="powerLed" class="led"></span>ON / OFF <small>(B key)</small></button>
         <div class="meters">
           <div class="led-wrap"><span id="signalLed" class="led"></span> SIGNAL</div>
           <div class="magma"><div id="magma"></div></div>
-          <div class="led-wrap"><span id="eruptLed" class="led"></span> ERUPCJA</div>
+          <div class="led-wrap"><span id="eruptLed" class="led"></span> ERUPTION</div>
         </div>
       </div>
     </section>
