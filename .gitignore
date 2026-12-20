@@ -1,0 +1,6 @@
+.DS_Store
+# The user's own reference material, not part of the instrument
+display/
+image/
+*.jpg
+*.HEIC

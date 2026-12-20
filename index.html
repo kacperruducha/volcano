@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Volcano: prototyp dźwięku</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>VOLCANO</h1>
+      <p class="sub">prototyp dźwięku · fuzz w pętli delaya</p>
+    </header>
+
+    <section id="setup" class="panel">
+      <button id="start" class="big">Włącz Volcano</button>
+      <p class="hint">Słuchawki lub monitory. Na Scarlett wyłącz <b>Direct Monitor</b>, inaczej usłyszysz też suchą gitarę.</p>
+      <div class="row hidden" id="devices">
+        <label>Wejście <select id="inDevice"></select></label>
+        <label>Kanał
+          <select id="inChannel">
+            <option value="1">Input 2 (INST, gitara)</option>
+            <option value="0">Input 1 (XLR, wzmacniacz)</option>
+            <option value="both">Oba</option>
+          </select>
+        </label>
+        <label id="outWrap">Wyjście <select id="outDevice"></select></label>
+        <span class="stat">opóźnienie: <b id="latency">–</b></span>
+      </div>
+    </section>
+
+    <section class="rack">
+      <div class="panel group">
+        <h2>Fuzz</h2>
+        <div class="knob" data-p="fuzz"></div>
+        <div class="knob" data-p="tone"></div>
+        <label class="toggle"><input type="checkbox" id="octave"> OCTAVE</label>
+      </div>
+
+      <div class="panel group">
+        <h2>Delay</h2>
+        <div class="display"><span id="display">450</span><small>ms</small></div>
+        <div class="knob" data-p="time"></div>
+        <div class="knob" data-p="repeats"></div>
+        <div class="knob" data-p="mix"></div>
+      </div>
+
+      <div class="panel group heat">
+        <h2>Temperatura</h2>
+        <div class="knob" data-p="heat"></div>
+        <button id="cool" class="cool">COOL <small>(przytrzymaj · klawisz C)</small></button>
+        <p class="hint">Esc = natychmiastowa cisza</p>
+      </div>
+
+      <div class="panel group">
+        <h2>Wyjście</h2>
+        <div class="knob" data-p="level"></div>
+        <div class="meters">
+          <div class="led-wrap"><span id="signalLed" class="led"></span> SIGNAL</div>
+          <div class="magma"><div id="magma"></div></div>
+          <div class="led-wrap"><span id="eruptLed" class="led"></span> ERUPCJA</div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
